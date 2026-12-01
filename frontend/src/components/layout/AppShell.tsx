@@ -54,7 +54,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Autonomous Companion",
     items: [
       { to: "/assistant", label: "Travel Assistant", icon: Sparkles, phase: 5, ready: true },
-      { to: "/disruptions", label: "Disruptions", icon: AlertTriangle, phase: 6 },
+      { to: "/disruptions", label: "Disruptions", icon: AlertTriangle, phase: 6, ready: true },
       { to: "/replanning", label: "Replanning", icon: GitCompare, phase: 7 },
       { to: "/approvals", label: "Approvals", icon: CheckCircle2, phase: 7 },
     ],
@@ -62,7 +62,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Activity & Records",
     items: [
-      { to: "/notifications", label: "Notifications", icon: Bell, phase: 6 },
+      { to: "/notifications", label: "Notifications", icon: Bell, phase: 6, ready: true },
       { to: "/history", label: "Trip History", icon: History, phase: 3, ready: true },
       { to: "/agents", label: "Agent Activity", icon: Bot, phase: 5, ready: true },
     ],
@@ -137,7 +137,7 @@ export function AppShell({
 
       <div className="rounded-xl border border-border/80 bg-secondary/40 p-3.5 text-xs">
         <div className="flex items-center justify-between font-medium text-foreground">
-          <span>Phase 5 Active</span>
+          <span>Phase 6 Active</span>
           <Badge variant={backendConnected ? "success" : "warning"}>
             {backendConnected ? "API Live" : "Connecting"}
           </Badge>

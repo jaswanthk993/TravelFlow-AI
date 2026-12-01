@@ -8,10 +8,12 @@ import { AgentsPage } from "@/pages/AgentsPage";
 import { AssistantPage } from "@/pages/AssistantPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { BudgetPage } from "@/pages/BudgetPage";
+import { DisruptionsPage } from "@/pages/DisruptionsPage";
 import { HistoryPage } from "@/pages/HistoryPage";
 import { ItineraryPage } from "@/pages/ItineraryPage";
 import { MapPage } from "@/pages/MapPage";
 import { ModuleRoadmapPage } from "@/pages/ModuleRoadmapPage";
+import { NotificationsPage } from "@/pages/NotificationsPage";
 import { OnboardingPage } from "@/pages/OnboardingPage";
 import { PreferencesPage } from "@/pages/PreferencesPage";
 import { ProfilePage } from "@/pages/ProfilePage";
@@ -59,22 +61,10 @@ export function App() {
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/budget" element={<BudgetPage />} />
                 <Route path="/assistant" element={<AssistantPage />} />
+                <Route path="/disruptions" element={<DisruptionsPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/history" element={<HistoryPage />} />
-            <Route
-              path="/disruptions"
-              element={
-                <ModuleRoadmapPage
-                  title="Disruption Management"
-                  phase={6}
-                  summary="Simulate flight cancellations, enter manual disruption events, or upload notices."
-                  plannedCapabilities={[
-                    "Clearly label synthetic vs. manual vs. uploaded disruption sources",
-                    "Identify all itinerary activities impacted by a flight change",
-                  ]}
-                />
-              }
-            />
             <Route
               path="/replanning"
               element={
@@ -100,17 +90,6 @@ export function App() {
                     "Enforce human-in-the-loop approval before modifying confirmed itineraries",
                     "Preserve historical itinerary versions and decision notes",
                   ]}
-                />
-              }
-            />
-            <Route
-              path="/notifications"
-              element={
-                <ModuleRoadmapPage
-                  title="Notifications"
-                  phase={6}
-                  summary="Stay informed on disruption alerts, budget warnings, and pending approvals."
-                  plannedCapabilities={["Unread alert tracking and quick deep-links to actions"]}
                 />
               }
             />

@@ -52,7 +52,7 @@ MODULES_ROADMAP: List[ModuleStatusItem] = [
         key="disruption_monitoring",
         name="Disruption Monitoring & Alerts",
         phase=6,
-        status="planned",
+        status="implemented",
         description="Synthetic flight status simulation, manual disruption entry, notice upload parsing, and affected item detection.",
     ),
     ModuleStatusItem(
@@ -104,7 +104,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
 
     return SystemStatusResponse(
         app_name=settings.app_name,
-        phase_completed=5,
+        phase_completed=6,
         database_dialect=bind.dialect.name,
         table_count=len(app_tables),
         table_names=app_tables,

@@ -44,7 +44,7 @@ export function DashboardPage() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="default">Phase 5: Multi-Agent Orchestrator Live</Badge>
+              <Badge variant="default">Phase 6: Disruption Monitoring Live</Badge>
               <Badge variant="warning">Zero Paid External APIs</Badge>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">

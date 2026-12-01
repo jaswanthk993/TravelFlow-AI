@@ -666,3 +666,132 @@ export function listAuditLogs(tripId?: string): Promise<AuditLogRecord[]> {
   const q = tripId ? `?trip_id=${encodeURIComponent(tripId)}` : "";
   return requestJson<AuditLogRecord[]>(`/api/v1/audit-logs${q}`);
 }
+
+// --- Phase 6: Disruption Monitoring & Notifications ---
+
+export interface TravelEventRecord {
+  id: string;
+  trip_id: string;
+  event_type: string;
+  provider_ref: string | null;
+  title: string;
+  description: string | null;
+  status: string;
+  source_kind: "synthetic" | "manual_input" | "uploaded_document" | "verified_live" | string;
+  evidence_summary: string | null;
+  is_synthetic: boolean;
+  created_at: string;
+}
+
+export interface AffectedItemSummary {
+  item_id: string;
+  day_number: number;
+  title: string;
+  item_type: string;
+  start_time: string;
+  end_time: string;
+  estimated_cost_inr: number;
+}
+
+export interface DisruptionCaseRecord {
+  id: string;
+  trip_id: string;
+  travel_event_id: string;
+  severity: string;
+  status: string;
+  summary: string;
+  affected_item_ids_json: string[];
+  impact_analysis_json: Record<string, unknown>;
+  created_at: string;
+  travel_event: TravelEventRecord;
+  affected_items: AffectedItemSummary[];
+}
+
+export interface DisruptionReportResponse {
+  disruption_case: DisruptionCaseRecord;
+  agent_response: AgentResponse;
+}
+
+export interface NotificationRecord {
+  id: string;
+  user_id: string;
+  trip_id: string | null;
+  category: string;
+  severity: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  action_url: string | null;
+  created_at: string;
+}
+
+export function listTripDisruptions(tripId: string): Promise<DisruptionCaseRecord[]> {
+  return requestJson<DisruptionCaseRecord[]>(`/api/v1/trips/${tripId}/disruptions`);
+}
+
+export function simulateFlightDisruption(
+  tripId: string,
+  payload: {
+    flight_ref: string;
+    status: "cancelled" | "delayed";
+    delay_minutes: number;
+    reason: string;
+  }
+): Promise<DisruptionReportResponse> {
+  return requestJson<DisruptionReportResponse>(`/api/v1/trips/${tripId}/disruptions/simulate`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitManualDisruption(
+  tripId: string,
+  payload: {
+    event_type: "flight_status" | "weather" | "venue_closure" | "manual_alert";
+    title: string;
+    description: string;
+    status: "delayed" | "cancelled" | "advisory";
+    provider_ref?: string;
+    day_number?: number;
+    severity: "low" | "medium" | "high" | "critical";
+  }
+): Promise<DisruptionReportResponse> {
+  return requestJson<DisruptionReportResponse>(`/api/v1/trips/${tripId}/disruptions/manual`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function uploadCancellationNotice(
+  tripId: string,
+  file: File
+): Promise<DisruptionReportResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await fetch(`${API_BASE}/api/v1/trips/${tripId}/disruptions/upload`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!response.ok) {
+    let detail = `${response.status} ${response.statusText}`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) detail = body.detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  return response.json() as Promise<DisruptionReportResponse>;
+}
+
+export function listNotifications(userId?: string): Promise<NotificationRecord[]> {
+  const q = userId ? `?user_id=${encodeURIComponent(userId)}` : "";
+  return requestJson<NotificationRecord[]>(`/api/v1/notifications${q}`);
+}
+
+export function markNotificationRead(notificationId: string): Promise<NotificationRecord> {
+  return requestJson<NotificationRecord>(`/api/v1/notifications/${notificationId}/read`, {
+    method: "PATCH",
+  });
+}
