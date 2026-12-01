@@ -44,8 +44,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: "/profile", label: "Traveller Profile", icon: UserRound, phase: 2, ready: true },
       { to: "/preferences", label: "Preferences", icon: SlidersHorizontal, phase: 2, ready: true },
-      { to: "/trips/new", label: "Plan a Trip", icon: Plane, phase: 3 },
-      { to: "/itinerary", label: "Itinerary", icon: CalendarDays, phase: 3 },
+      { to: "/trips/new", label: "Plan a Trip", icon: Plane, phase: 3, ready: true },
+      { to: "/itinerary", label: "Itinerary", icon: CalendarDays, phase: 3, ready: true },
       { to: "/map", label: "Interactive Map", icon: MapPin, phase: 4 },
       { to: "/budget", label: "Budget", icon: Wallet, phase: 4 },
     ],
@@ -63,7 +63,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Activity & Records",
     items: [
       { to: "/notifications", label: "Notifications", icon: Bell, phase: 6 },
-      { to: "/history", label: "Trip History", icon: History, phase: 3 },
+      { to: "/history", label: "Trip History", icon: History, phase: 3, ready: true },
       { to: "/agents", label: "Agent Activity", icon: Bot, phase: 5 },
     ],
   },
@@ -137,7 +137,7 @@ export function AppShell({
 
       <div className="rounded-xl border border-border/80 bg-secondary/40 p-3.5 text-xs">
         <div className="flex items-center justify-between font-medium text-foreground">
-          <span>Phase 2 Active</span>
+          <span>Phase 3 Active</span>
           <Badge variant={backendConnected ? "success" : "warning"}>
             {backendConnected ? "API Live" : "Connecting"}
           </Badge>

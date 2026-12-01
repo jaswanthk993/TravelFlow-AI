@@ -223,3 +223,182 @@ export function inferPreferences(userId: string, notes: string): Promise<AgentRe
     body: JSON.stringify({ notes }),
   });
 }
+
+// --- Phase 3: Destinations, Trips & Itineraries ---
+
+export interface Destination {
+  id: string;
+  name: string;
+  country: string;
+  city: string;
+  timezone: string;
+  currency: string;
+  latitude: number;
+  longitude: number;
+  description: string | null;
+  is_synthetic: boolean;
+  place_count: number;
+  activity_count: number;
+}
+
+export interface ItineraryItem {
+  id: string;
+  itinerary_day_id: string;
+  activity_id: string | null;
+  place_id: string | null;
+  place_name: string | null;
+  category: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  open_time: string | null;
+  close_time: string | null;
+  title: string;
+  item_type: string;
+  start_time: string;
+  end_time: string;
+  sort_order: number;
+  travel_time_minutes: number;
+  estimated_cost_inr: number;
+  status: string;
+  booking_status: string;
+  rationale: string | null;
+  is_synthetic: boolean;
+}
+
+export interface ItineraryDay {
+  id: string;
+  day_number: number;
+  date: string;
+  theme: string | null;
+  notes: string | null;
+  items: ItineraryItem[];
+}
+
+export interface ItineraryVersionSummary {
+  id: string;
+  version_number: number;
+  parent_version_id: string | null;
+  status: string;
+  change_summary: string | null;
+  created_by_agent: string | null;
+  total_estimated_cost_inr: number;
+  is_locked: boolean;
+  created_at: string;
+}
+
+export interface ScheduleConflict {
+  conflict_type: string;
+  severity: string;
+  day_number: number | null;
+  item_ids: string[];
+  message: string;
+}
+
+export interface TripSummary {
+  id: string;
+  user_id: string;
+  destination_id: string;
+  destination_name: string;
+  title: string;
+  status: string;
+  start_date: string;
+  end_date: string;
+  duration_days: number;
+  traveller_count: number;
+  budget_limit_inr: number;
+  active_version_id: string | null;
+  version_count: number;
+  total_estimated_cost_inr: number;
+  is_synthetic: boolean;
+  created_at: string;
+}
+
+export interface TripDetail {
+  trip: TripSummary;
+  active_version: ItineraryVersionSummary | null;
+  versions: ItineraryVersionSummary[];
+  days: ItineraryDay[];
+  conflicts: ScheduleConflict[];
+  route_metrics: {
+    total_transit_minutes?: number;
+    total_distance_km?: number;
+  };
+}
+
+export interface TripGenerationResponse {
+  detail: TripDetail;
+  agent_response: AgentResponse;
+}
+
+export function listDestinations(): Promise<Destination[]> {
+  return requestJson<Destination[]>("/api/v1/destinations");
+}
+
+export function listTrips(userId?: string): Promise<TripSummary[]> {
+  const q = userId ? `?user_id=${encodeURIComponent(userId)}` : "";
+  return requestJson<TripSummary[]>(`/api/v1/trips${q}`);
+}
+
+export function createTrip(payload: {
+  user_id: string;
+  destination_id: string;
+  title: string;
+  start_date: string;
+  duration_days: number;
+  traveller_count: number;
+  budget_limit_inr: number;
+  notes?: string;
+}): Promise<TripGenerationResponse> {
+  return requestJson<TripGenerationResponse>("/api/v1/trips", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createDemoDubaiTrip(userId?: string): Promise<TripGenerationResponse> {
+  return requestJson<TripGenerationResponse>("/api/v1/trips/demo-dubai", {
+    method: "POST",
+    body: JSON.stringify({ user_id: userId ?? null }),
+  });
+}
+
+export function getTripDetail(tripId: string, versionId?: string): Promise<TripDetail> {
+  const q = versionId ? `?version_id=${encodeURIComponent(versionId)}` : "";
+  return requestJson<TripDetail>(`/api/v1/trips/${tripId}${q}`);
+}
+
+export function regenerateItinerary(tripId: string): Promise<TripGenerationResponse> {
+  return requestJson<TripGenerationResponse>(`/api/v1/trips/${tripId}/generate`, {
+    method: "POST",
+  });
+}
+
+export function addItineraryItem(
+  tripId: string,
+  payload: {
+    day_number: number;
+    title: string;
+    item_type: "activity" | "meal" | "transit" | "buffer";
+    start_time: string;
+    end_time: string;
+    estimated_cost_inr: number;
+    travel_time_minutes: number;
+    rationale?: string;
+  }
+): Promise<TripDetail> {
+  return requestJson<TripDetail>(`/api/v1/trips/${tripId}/items`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateItineraryItem(
+  tripId: string,
+  itemId: string,
+  payload: { start_time?: string; end_time?: string; status?: string }
+): Promise<TripDetail> {
+  return requestJson<TripDetail>(`/api/v1/trips/${tripId}/items/${itemId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}

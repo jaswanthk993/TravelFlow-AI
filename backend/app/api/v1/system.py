@@ -31,7 +31,7 @@ MODULES_ROADMAP: List[ModuleStatusItem] = [
         key="trip_planning",
         name="Trip Creation & Multi-Day Itinerary",
         phase=3,
-        status="planned",
+        status="implemented",
         description="Trip creation, constraint-aware itinerary generation, schedule conflict detection, and NetworkX/OR-Tools optimization.",
     ),
     ModuleStatusItem(
@@ -104,7 +104,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
 
     return SystemStatusResponse(
         app_name=settings.app_name,
-        phase_completed=2,
+        phase_completed=3,
         database_dialect=bind.dialect.name,
         table_count=len(app_tables),
         table_names=app_tables,

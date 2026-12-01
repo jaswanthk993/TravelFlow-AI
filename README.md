@@ -60,7 +60,7 @@ npx playwright test
 
 - **Phase 1 — Project foundation, database and UI**: **Completed**
 - **Phase 2 — Traveller profile and preferences**: **Completed** (`PersonalPreferenceAgent`, `PreferenceToolBox`, `/api/v1/travellers/*`, Onboarding, Profile, and Explicit vs. Inferred Preferences UI)
-- **Phase 3 — Trip planning**: Pending
+- **Phase 3 — Trip planning**: **Completed** (`TripPlanningAgent`, `TripToolBox`, NetworkX route graph, OR-Tools CP-SAT scheduler, conflict detector, `/api/v1/trips/*`, Trip Creation, Itinerary Management, and Trip History UI)
 - **Phase 4 — Budget and maps**: Pending
 - **Phase 5 — Agent orchestration**: Pending
 - **Phase 6 — Disruption management**: Pending

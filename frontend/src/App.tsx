@@ -2,12 +2,16 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { TravellerProvider, useTraveller } from "@/context/TravellerContext";
+import { TripProvider } from "@/context/TripContext";
 import { fetchHealth } from "@/lib/api";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { HistoryPage } from "@/pages/HistoryPage";
+import { ItineraryPage } from "@/pages/ItineraryPage";
 import { ModuleRoadmapPage } from "@/pages/ModuleRoadmapPage";
 import { OnboardingPage } from "@/pages/OnboardingPage";
 import { PreferencesPage } from "@/pages/PreferencesPage";
 import { ProfilePage } from "@/pages/ProfilePage";
+import { TripCreatePage } from "@/pages/TripCreatePage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,41 +42,17 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TravellerProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<ShellWithStatus />}>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/onboarding" element={<OnboardingPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/preferences" element={<PreferencesPage />} />
-            <Route
-              path="/trips/new"
-              element={
-                <ModuleRoadmapPage
-                  title="Trip Creation"
-                  phase={3}
-                  summary="Create multi-day trips and launch constraint-aware itinerary generation."
-                  plannedCapabilities={[
-                    "Select destination, dates, traveller count, and INR budget",
-                    "Generate a 5-day Dubai itinerary using NetworkX and OR-Tools",
-                  ]}
-                />
-              }
-            />
-            <Route
-              path="/itinerary"
-              element={
-                <ModuleRoadmapPage
-                  title="Itinerary Management"
-                  phase={3}
-                  summary="Inspect day-by-day timelines, opening hours, travel times, and schedule conflicts."
-                  plannedCapabilities={[
-                    "View day-by-day activities with rationales and opening hours",
-                    "Detect and highlight overlapping or infeasible schedule windows",
-                  ]}
-                />
-              }
-            />
+        <TripProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<ShellWithStatus />}>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/onboarding" element={<OnboardingPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/preferences" element={<PreferencesPage />} />
+                <Route path="/trips/new" element={<TripCreatePage />} />
+                <Route path="/itinerary" element={<ItineraryPage />} />
+                <Route path="/history" element={<HistoryPage />} />
             <Route
               path="/map"
               element={
@@ -169,17 +149,6 @@ export function App() {
               }
             />
             <Route
-              path="/history"
-              element={
-                <ModuleRoadmapPage
-                  title="Trip History"
-                  phase={3}
-                  summary="Browse past, active, and archived trips along with saved itinerary versions."
-                  plannedCapabilities={["Review version lineage across v1, v2, and approved plans"]}
-                />
-              }
-            />
-            <Route
               path="/agents"
               element={
                 <ModuleRoadmapPage
@@ -195,6 +164,7 @@ export function App() {
           </Route>
         </Routes>
       </BrowserRouter>
+      </TripProvider>
       </TravellerProvider>
     </QueryClientProvider>
   );
