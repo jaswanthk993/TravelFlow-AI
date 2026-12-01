@@ -795,3 +795,102 @@ export function markNotificationRead(notificationId: string): Promise<Notificati
     method: "PATCH",
   });
 }
+
+// --- Phase 7: Itinerary Replanning & Approvals ---
+
+export interface ComparisonChangeItem {
+  day_number: number;
+  change_type: "removed" | "rescheduled" | "added" | string;
+  title: string;
+  original_time: string;
+  new_time: string;
+  cost_delta_inr: number;
+}
+
+export interface ComparisonDiff {
+  original_version_id: string;
+  original_version_number: number;
+  proposed_version_id: string;
+  proposed_version_number: number;
+  original_cost_inr: number;
+  proposed_cost_inr: number;
+  cost_delta_inr: number;
+  original_transit_minutes: number;
+  estimated_time_delta_minutes: number;
+  changes: ComparisonChangeItem[];
+  is_synthetic: boolean;
+}
+
+export interface RecoveryOptionRecord {
+  id: string;
+  disruption_case_id: string;
+  trip_id: string;
+  proposed_version_id: string | null;
+  proposed_version_number: number | null;
+  approval_id: string | null;
+  title: string;
+  strategy: string;
+  description: string;
+  estimated_cost_delta_inr: number;
+  estimated_time_delta_minutes: number;
+  comparison_diff_json: ComparisonDiff;
+  confidence: number;
+  is_recommended: boolean;
+  is_synthetic: boolean;
+  status: string;
+  created_at: string;
+}
+
+export interface ReplanGenerationResponse {
+  disruption_case_id: string;
+  options: RecoveryOptionRecord[];
+  agent_response: AgentResponse;
+}
+
+export interface ApprovalRecord {
+  id: string;
+  trip_id: string;
+  disruption_case_id: string | null;
+  recovery_option_id: string | null;
+  proposed_version_id: string | null;
+  action_type: string;
+  title: string;
+  description: string;
+  requested_by_agent: string;
+  status: "pending" | "approved" | "rejected" | "expired" | string;
+  decision_note: string | null;
+  decided_at: string | null;
+  payload_json: Record<string, unknown>;
+  created_at: string;
+  comparison_diff: ComparisonDiff | null;
+}
+
+export function generateRecoveryOptions(
+  tripId: string,
+  disruptionCaseId: string
+): Promise<ReplanGenerationResponse> {
+  return requestJson<ReplanGenerationResponse>(`/api/v1/trips/${tripId}/replan`, {
+    method: "POST",
+    body: JSON.stringify({ disruption_case_id: disruptionCaseId }),
+  });
+}
+
+export function listRecoveryOptions(tripId: string): Promise<RecoveryOptionRecord[]> {
+  return requestJson<RecoveryOptionRecord[]>(`/api/v1/trips/${tripId}/recovery-options`);
+}
+
+export function listApprovals(tripId?: string): Promise<ApprovalRecord[]> {
+  const q = tripId ? `?trip_id=${encodeURIComponent(tripId)}` : "";
+  return requestJson<ApprovalRecord[]>(`/api/v1/approvals${q}`);
+}
+
+export function decideApproval(
+  approvalId: string,
+  decision: "approved" | "rejected",
+  decisionNote?: string
+): Promise<ApprovalRecord> {
+  return requestJson<ApprovalRecord>(`/api/v1/approvals/${approvalId}/decide`, {
+    method: "POST",
+    body: JSON.stringify({ decision, decision_note: decisionNote || undefined }),
+  });
+}

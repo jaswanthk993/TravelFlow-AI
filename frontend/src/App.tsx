@@ -5,6 +5,7 @@ import { TravellerProvider, useTraveller } from "@/context/TravellerContext";
 import { TripProvider } from "@/context/TripContext";
 import { fetchHealth } from "@/lib/api";
 import { AgentsPage } from "@/pages/AgentsPage";
+import { ApprovalsPage } from "@/pages/ApprovalsPage";
 import { AssistantPage } from "@/pages/AssistantPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { BudgetPage } from "@/pages/BudgetPage";
@@ -12,11 +13,11 @@ import { DisruptionsPage } from "@/pages/DisruptionsPage";
 import { HistoryPage } from "@/pages/HistoryPage";
 import { ItineraryPage } from "@/pages/ItineraryPage";
 import { MapPage } from "@/pages/MapPage";
-import { ModuleRoadmapPage } from "@/pages/ModuleRoadmapPage";
 import { NotificationsPage } from "@/pages/NotificationsPage";
 import { OnboardingPage } from "@/pages/OnboardingPage";
 import { PreferencesPage } from "@/pages/PreferencesPage";
 import { ProfilePage } from "@/pages/ProfilePage";
+import { ReplanningPage } from "@/pages/ReplanningPage";
 import { TripCreatePage } from "@/pages/TripCreatePage";
 
 const queryClient = new QueryClient({
@@ -62,39 +63,13 @@ export function App() {
                 <Route path="/budget" element={<BudgetPage />} />
                 <Route path="/assistant" element={<AssistantPage />} />
                 <Route path="/disruptions" element={<DisruptionsPage />} />
+                <Route path="/replanning" element={<ReplanningPage />} />
+                <Route path="/approvals" element={<ApprovalsPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/history" element={<HistoryPage />} />
-            <Route
-              path="/replanning"
-              element={
-                <ModuleRoadmapPage
-                  title="Itinerary Replanning"
-                  phase={7}
-                  summary="Generate alternative schedules and compare original vs. revised itineraries side-by-side."
-                  plannedCapabilities={[
-                    "Recalculate travel times and budget deltas",
-                    "Compare original v1 and proposed v2 before any changes are applied",
-                  ]}
-                />
-              }
-            />
-            <Route
-              path="/approvals"
-              element={
-                <ModuleRoadmapPage
-                  title="Approval Management"
-                  phase={7}
-                  summary="Review, approve, or reject proposed itinerary updates with full version preservation."
-                  plannedCapabilities={[
-                    "Enforce human-in-the-loop approval before modifying confirmed itineraries",
-                    "Preserve historical itinerary versions and decision notes",
-                  ]}
-                />
-              }
-            />
-          </Route>
-        </Routes>
+              </Route>
+            </Routes>
       </BrowserRouter>
       </TripProvider>
       </TravellerProvider>

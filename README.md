@@ -64,5 +64,5 @@ npx playwright test
 - **Phase 4 — Budget and maps**: **Completed** (`BudgetManagementAgent`, `BudgetToolBox`, `/api/v1/trips/{id}/budget*`, `/api/v1/trips/{id}/expenses*`, `/api/v1/trips/{id}/map`, Budget Management & Leaflet Interactive Map UI)
 - **Phase 5 — Agent orchestration**: **Completed** (`CentralOrchestrator`, `AgentRegistry`, `ToolRegistry`, `TaskManager`, `ApprovalManager`, `PersonalTravelAssistantAgent`, `/api/v1/orchestrator/*`, `/api/v1/audit-logs`, Travel Assistant & Agent Activity UI)
 - **Phase 6 — Disruption management**: **Completed** (`DisruptionMonitoringAgent`, `DisruptionToolBox`, synthetic simulation, manual entry, notice upload parsing, `/api/v1/trips/{id}/disruptions*`, `/api/v1/notifications*`, Disruptions & Notifications UI)
-- **Phase 7 — Itinerary replanning and approvals**: Pending
+- **Phase 7 — Itinerary replanning and approvals**: **Completed** (`ItineraryReplanningAgent`, `/api/v1/trips/{id}/replan`, `/api/v1/approvals*`, Original vs. Revised comparison, human approval gate, version preservation)
 - **Phase 8 — Testing, bug fixing and documentation**: Pending

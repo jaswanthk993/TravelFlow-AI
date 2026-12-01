@@ -59,7 +59,7 @@ MODULES_ROADMAP: List[ModuleStatusItem] = [
         key="replanning_approvals",
         name="Itinerary Replanning, Versioning & Approvals",
         phase=7,
-        status="planned",
+        status="implemented",
         description="Alternative itinerary generation, original vs. revised comparison, approval gate, and version preservation.",
     ),
 ]
@@ -104,7 +104,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
 
     return SystemStatusResponse(
         app_name=settings.app_name,
-        phase_completed=6,
+        phase_completed=7,
         database_dialect=bind.dialect.name,
         table_count=len(app_tables),
         table_names=app_tables,
