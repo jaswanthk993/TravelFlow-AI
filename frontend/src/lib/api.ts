@@ -402,3 +402,142 @@ export function updateItineraryItem(
     body: JSON.stringify(payload),
   });
 }
+
+// --- Phase 4: Budget Management & Interactive Maps ---
+
+export type ExpenseCategory =
+  | "flights"
+  | "accommodation"
+  | "activities"
+  | "food"
+  | "shopping"
+  | "transport"
+  | "misc";
+
+export interface ExpenseRecord {
+  id: string;
+  trip_id: string;
+  budget_id: string;
+  itinerary_item_id: string | null;
+  category: string;
+  description: string;
+  amount_inr: number;
+  expense_type: "estimated" | "actual";
+  incurred_at: string | null;
+  is_synthetic: boolean;
+  created_at: string;
+}
+
+export interface CategoryBreakdown {
+  category: string;
+  allocated_inr: number;
+  estimated_inr: number;
+  actual_inr: number;
+  remaining_vs_allocated_inr: number;
+}
+
+export interface CostSavingSuggestion {
+  title: string;
+  category: string;
+  potential_savings_inr: number;
+  rationale: string;
+  target_item_id: string | null;
+  replacement_activity_id: string | null;
+}
+
+export interface BudgetOverview {
+  trip_id: string;
+  trip_title: string;
+  currency: string;
+  total_budget_inr: number;
+  estimated_total_inr: number;
+  actual_spent_inr: number;
+  remaining_estimated_inr: number;
+  remaining_actual_inr: number;
+  utilization_pct: number;
+  alert_threshold_pct: number;
+  is_over_budget: boolean;
+  is_near_limit: boolean;
+  category_breakdown: CategoryBreakdown[];
+  expenses: ExpenseRecord[];
+  suggestions: CostSavingSuggestion[];
+}
+
+export interface BudgetAnalysisResponse {
+  overview: BudgetOverview;
+  agent_response: AgentResponse;
+}
+
+export interface MapMarker {
+  item_id: string;
+  place_id: string;
+  place_name: string;
+  title: string;
+  category: string;
+  day_number: number;
+  start_time: string;
+  end_time: string;
+  latitude: number;
+  longitude: number;
+  estimated_cost_inr: number;
+  travel_time_minutes: number;
+  status: string;
+  is_synthetic: boolean;
+}
+
+export interface MapDayRoute {
+  day_number: number;
+  date: string;
+  theme: string | null;
+  total_distance_km: number;
+  total_transit_minutes: number;
+  coordinates: [number, number][];
+  markers: MapMarker[];
+}
+
+export interface TripMapData {
+  trip_id: string;
+  trip_title: string;
+  destination_name: string;
+  center_lat: number;
+  center_lon: number;
+  total_distance_km: number;
+  total_transit_minutes: number;
+  day_routes: MapDayRoute[];
+  markers: MapMarker[];
+}
+
+export function getTripBudget(tripId: string): Promise<BudgetOverview> {
+  return requestJson<BudgetOverview>(`/api/v1/trips/${tripId}/budget`);
+}
+
+export function analyzeTripBudget(tripId: string): Promise<BudgetAnalysisResponse> {
+  return requestJson<BudgetAnalysisResponse>(`/api/v1/trips/${tripId}/budget/analyze`, {
+    method: "POST",
+  });
+}
+
+export function addTripExpense(
+  tripId: string,
+  payload: {
+    category: ExpenseCategory;
+    description: string;
+    amount_inr: number;
+    expense_type: "estimated" | "actual";
+  }
+): Promise<ExpenseRecord> {
+  return requestJson<ExpenseRecord>(`/api/v1/trips/${tripId}/expenses`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteTripExpense(tripId: string, expenseId: string): Promise<void> {
+  return requestJson<void>(`/api/v1/trips/${tripId}/expenses/${expenseId}`, {
+    method: "DELETE",
+  });
+}
+
+export function getTripMap(tripId: string): Promise<TripMapData> {
+  return requestJson<TripMapData>(`/api/v1/trips/${tripId}/map`);
+}

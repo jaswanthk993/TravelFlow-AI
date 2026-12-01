@@ -5,8 +5,10 @@ import { TravellerProvider, useTraveller } from "@/context/TravellerContext";
 import { TripProvider } from "@/context/TripContext";
 import { fetchHealth } from "@/lib/api";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { BudgetPage } from "@/pages/BudgetPage";
 import { HistoryPage } from "@/pages/HistoryPage";
 import { ItineraryPage } from "@/pages/ItineraryPage";
+import { MapPage } from "@/pages/MapPage";
 import { ModuleRoadmapPage } from "@/pages/ModuleRoadmapPage";
 import { OnboardingPage } from "@/pages/OnboardingPage";
 import { PreferencesPage } from "@/pages/PreferencesPage";
@@ -52,35 +54,9 @@ export function App() {
                 <Route path="/preferences" element={<PreferencesPage />} />
                 <Route path="/trips/new" element={<TripCreatePage />} />
                 <Route path="/itinerary" element={<ItineraryPage />} />
+                <Route path="/map" element={<MapPage />} />
+                <Route path="/budget" element={<BudgetPage />} />
                 <Route path="/history" element={<HistoryPage />} />
-            <Route
-              path="/map"
-              element={
-                <ModuleRoadmapPage
-                  title="Interactive Map"
-                  phase={4}
-                  summary="Explore places, daily routes, and travel distances on an interactive Leaflet map."
-                  plannedCapabilities={[
-                    "Plot all itinerary places with category pins",
-                    "Draw daily route polylines and inspect travel-time estimates",
-                  ]}
-                />
-              }
-            />
-            <Route
-              path="/budget"
-              element={
-                <ModuleRoadmapPage
-                  title="Budget Management"
-                  phase={4}
-                  summary="Track estimated vs. actual expenses, remaining ₹ budget, and cost-saving options."
-                  plannedCapabilities={[
-                    "Visualize category spend against ₹60,000 trip budget",
-                    "Detect potential overruns and suggest cost adjustments",
-                  ]}
-                />
-              }
-            />
             <Route
               path="/assistant"
               element={

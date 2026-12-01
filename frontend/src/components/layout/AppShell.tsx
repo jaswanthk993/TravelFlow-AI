@@ -46,8 +46,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { to: "/preferences", label: "Preferences", icon: SlidersHorizontal, phase: 2, ready: true },
       { to: "/trips/new", label: "Plan a Trip", icon: Plane, phase: 3, ready: true },
       { to: "/itinerary", label: "Itinerary", icon: CalendarDays, phase: 3, ready: true },
-      { to: "/map", label: "Interactive Map", icon: MapPin, phase: 4 },
-      { to: "/budget", label: "Budget", icon: Wallet, phase: 4 },
+      { to: "/map", label: "Interactive Map", icon: MapPin, phase: 4, ready: true },
+      { to: "/budget", label: "Budget", icon: Wallet, phase: 4, ready: true },
     ],
   },
   {
@@ -137,7 +137,7 @@ export function AppShell({
 
       <div className="rounded-xl border border-border/80 bg-secondary/40 p-3.5 text-xs">
         <div className="flex items-center justify-between font-medium text-foreground">
-          <span>Phase 3 Active</span>
+          <span>Phase 4 Active</span>
           <Badge variant={backendConnected ? "success" : "warning"}>
             {backendConnected ? "API Live" : "Connecting"}
           </Badge>
