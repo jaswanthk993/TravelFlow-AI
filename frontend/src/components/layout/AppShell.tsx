@@ -137,7 +137,7 @@ export function AppShell({
 
       <div className="rounded-xl border border-border/80 bg-secondary/40 p-3.5 text-xs">
         <div className="flex items-center justify-between font-medium text-foreground">
-          <span>Phase 7 Active</span>
+          <span>All 8 Phases Ready</span>
           <Badge variant={backendConnected ? "success" : "warning"}>
             {backendConnected ? "API Live" : "Connecting"}
           </Badge>

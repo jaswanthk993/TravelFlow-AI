@@ -76,6 +76,7 @@ export function MapPage() {
     layersGroupRef.current = group;
 
     return () => {
+      map.stop();
       map.remove();
       mapInstanceRef.current = null;
       layersGroupRef.current = null;
@@ -147,9 +148,13 @@ export function MapPage() {
     });
 
     if (boundsPoints.length > 0) {
-      map.fitBounds(L.latLngBounds(boundsPoints), { padding: [36, 36], maxZoom: 13 });
+      map.fitBounds(L.latLngBounds(boundsPoints), {
+        padding: [36, 36],
+        maxZoom: 13,
+        animate: false,
+      });
     } else {
-      map.setView([mapData.center_lat, mapData.center_lon], 12);
+      map.setView([mapData.center_lat, mapData.center_lon], 12, { animate: false });
     }
   }, [mapData, selectedDay]);
 

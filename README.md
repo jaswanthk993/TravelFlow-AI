@@ -1,23 +1,30 @@
 # TravelFlow AI — Personal Autonomous Travel Companion
 
-TravelFlow AI is a multi-agent autonomous travel planning and disruption recovery application built with **React + TypeScript + Vite + Tailwind CSS** on the frontend and **Python + FastAPI + SQLAlchemy + Alembic** on the backend.
+TravelFlow AI is a multi-agent autonomous travel companion built with **React + TypeScript + Vite + Tailwind CSS + Leaflet** on the frontend and **Python + FastAPI + SQLAlchemy + Alembic + NetworkX + OR-Tools** on the backend.
 
-## Architecture Overview
+It is architected as a coordinated 6-agent system with registered tools, structured Pydantic agent responses, human-in-the-loop approvals, itinerary version preservation, and full audit logging — with zero paid external AI APIs (`DeterministicLocalProvider` behind a pluggable `BaseModelProvider` interface).
 
-- **Frontend (`frontend/`)**: React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui-style primitives, React Router, TanStack Query, and Leaflet (map stack installed for Phase 4).
-- **Backend (`backend/`)**: FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic migrations, NetworkX, OR-Tools, and a pluggable `BaseModelProvider` interface (`deterministic_local` default — zero paid external AI APIs).
-- **Database**: SQLite (`travelflow.db`) for local development, using SQLAlchemy types and Alembic batch configuration compatible with PostgreSQL.
+---
 
-## Database Schema (20 Tables)
+## Six Specialised Agents
 
-All 20 relational tables are managed via Alembic migrations in `backend/alembic/versions/`:
+1. **Personal Preference Agent** (`personal_preference_agent`) — Manages traveller profiles and strictly separates `explicit` user choices from `inferred` cues (with confidence & evidence).
+2. **Trip Planning Agent** (`trip_planning_agent`) — Builds multi-day constraint-aware itineraries using **NetworkX** spatial place graphs and **OR-Tools CP-SAT** optimization, plus live schedule conflict detection.
+3. **Budget Management Agent** (`budget_management_agent`) — Estimates trip expenses, tracks actual spend, detects budget overruns, and recommends concrete cost-saving adjustments.
+4. **Disruption Monitoring Agent** (`disruption_monitoring_agent`) — Processes simulated synthetic flight status changes, manual alerts, and uploaded UTF-8 `.txt`/`.json` cancellation notices, clearly distinguishing simulated data from user-supplied or live data.
+5. **Itinerary Replanning Agent** (`itinerary_replanning_agent`) — Generates alternative recovery itineraries with cost/time deltas and original-vs-revised diffs; requires explicit traveller approval before updating the master itinerary, always preserving historical versions.
+6. **Personal Travel Assistant Agent** (`personal_travel_assistant_agent`) — Generates daily schedule briefings, climate-aware packing lists, interactive travel checklists, reminders, and trip summaries.
 
-- `users`, `traveller_preferences`
-- `destinations`, `places`, `activities`
-- `trips`, `trip_members`, `itinerary_versions`, `itinerary_days`, `itinerary_items`
-- `budgets`, `expenses`
-- `travel_events`, `disruption_cases`, `recovery_options`, `approvals`, `notifications`
-- `agent_runs`, `agent_tasks`, `audit_logs`
+---
+
+## Architecture & Database (20 Tables)
+
+- **Frontend (`frontend/`)**: React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui-style primitives, React Router, TanStack Query, Leaflet.
+- **Backend (`backend/`)**: FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic migrations (`backend/alembic/versions/`), NetworkX, OR-Tools, `CentralOrchestrator`, `AgentRegistry`, `ToolRegistry`, `TaskManager`, `ApprovalManager`.
+- **Database**: SQLite (`travelflow.db`) by default, using PostgreSQL-compatible SQLAlchemy types and Alembic batch mode.
+  - Tables: `users`, `traveller_preferences`, `trips`, `trip_members`, `destinations`, `places`, `activities`, `itinerary_days`, `itinerary_items`, `itinerary_versions`, `budgets`, `expenses`, `travel_events`, `disruption_cases`, `recovery_options`, `approvals`, `notifications`, `agent_runs`, `agent_tasks`, `audit_logs`.
+
+---
 
 ## Local Setup & Running
 
@@ -40,21 +47,28 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api/*` requests to `http://127.0.0.1:8000`.
+Open http://127.0.0.1:5173/ (API docs at http://127.0.0.1:8000/docs).
 
-### 3. Tests
+---
+
+## Testing & Synthetic Evaluation Suite
 
 ```powershell
-# Backend tests
+# Backend unit, integration & synthetic evaluation tests (Pytest + HTTPX)
 cd backend
 .venv\Scripts\pytest.exe
 
-# Frontend typecheck, build & E2E smoke test
+# Standalone 10-step synthetic Dubai evaluation CLI
+.venv\Scripts\python.exe -m app.eval.synthetic_eval
+
+# Frontend typecheck, production build & Playwright E2E suite
 cd frontend
 npm run typecheck
 npm run build
 npx playwright test
 ```
+
+---
 
 ## Implementation Phases
 
@@ -65,4 +79,4 @@ npx playwright test
 - **Phase 5 — Agent orchestration**: **Completed** (`CentralOrchestrator`, `AgentRegistry`, `ToolRegistry`, `TaskManager`, `ApprovalManager`, `PersonalTravelAssistantAgent`, `/api/v1/orchestrator/*`, `/api/v1/audit-logs`, Travel Assistant & Agent Activity UI)
 - **Phase 6 — Disruption management**: **Completed** (`DisruptionMonitoringAgent`, `DisruptionToolBox`, synthetic simulation, manual entry, notice upload parsing, `/api/v1/trips/{id}/disruptions*`, `/api/v1/notifications*`, Disruptions & Notifications UI)
 - **Phase 7 — Itinerary replanning and approvals**: **Completed** (`ItineraryReplanningAgent`, `/api/v1/trips/{id}/replan`, `/api/v1/approvals*`, Original vs. Revised comparison, human approval gate, version preservation)
-- **Phase 8 — Testing, bug fixing and documentation**: Pending
+- **Phase 8 — Testing, bug fixing and documentation**: **Completed** (10-step repeatable synthetic Dubai evaluation suite, negative/edge-case tests, full Playwright E2E walkthrough, and documentation)

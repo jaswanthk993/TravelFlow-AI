@@ -104,7 +104,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
 
     return SystemStatusResponse(
         app_name=settings.app_name,
-        phase_completed=7,
+        phase_completed=8,
         database_dialect=bind.dialect.name,
         table_count=len(app_tables),
         table_names=app_tables,
