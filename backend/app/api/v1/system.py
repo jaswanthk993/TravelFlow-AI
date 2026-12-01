@@ -45,7 +45,7 @@ MODULES_ROADMAP: List[ModuleStatusItem] = [
         key="agent_orchestration",
         name="Multi-Agent Orchestrator & Travel Assistant",
         phase=5,
-        status="planned",
+        status="implemented",
         description="6-agent registry, tool registry, task manager, audit logging, packing lists, and daily assistant.",
     ),
     ModuleStatusItem(
@@ -104,7 +104,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatusResponse:
 
     return SystemStatusResponse(
         app_name=settings.app_name,
-        phase_completed=4,
+        phase_completed=5,
         database_dialect=bind.dialect.name,
         table_count=len(app_tables),
         table_names=app_tables,

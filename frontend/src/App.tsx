@@ -4,6 +4,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { TravellerProvider, useTraveller } from "@/context/TravellerContext";
 import { TripProvider } from "@/context/TripContext";
 import { fetchHealth } from "@/lib/api";
+import { AgentsPage } from "@/pages/AgentsPage";
+import { AssistantPage } from "@/pages/AssistantPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { BudgetPage } from "@/pages/BudgetPage";
 import { HistoryPage } from "@/pages/HistoryPage";
@@ -56,21 +58,9 @@ export function App() {
                 <Route path="/itinerary" element={<ItineraryPage />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/budget" element={<BudgetPage />} />
+                <Route path="/assistant" element={<AssistantPage />} />
+                <Route path="/agents" element={<AgentsPage />} />
                 <Route path="/history" element={<HistoryPage />} />
-            <Route
-              path="/assistant"
-              element={
-                <ModuleRoadmapPage
-                  title="Personal Travel Assistant"
-                  phase={5}
-                  summary="Daily briefings, smart packing lists, reminders, and trip checklists."
-                  plannedCapabilities={[
-                    "Generate personalized packing lists and pre-trip checklists",
-                    "Deliver concise daily schedule briefings",
-                  ]}
-                />
-              }
-            />
             <Route
               path="/disruptions"
               element={
@@ -121,19 +111,6 @@ export function App() {
                   phase={6}
                   summary="Stay informed on disruption alerts, budget warnings, and pending approvals."
                   plannedCapabilities={["Unread alert tracking and quick deep-links to actions"]}
-                />
-              }
-            />
-            <Route
-              path="/agents"
-              element={
-                <ModuleRoadmapPage
-                  title="Agent Execution History"
-                  phase={5}
-                  summary="Inspect orchestrator runs, individual agent tasks, evidence, and audit logs."
-                  plannedCapabilities={[
-                    "Trace structured inputs, outputs, warnings, and tool calls per agent run",
-                  ]}
                 />
               }
             />

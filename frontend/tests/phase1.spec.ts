@@ -26,10 +26,10 @@ test("Phase 1 UI shell connects to FastAPI backend and navigates modules cleanly
   await page.getByRole("button", { name: "Refresh Live Status" }).click();
   await expect(page.getByRole("heading", { name: "20 Tables" })).toBeVisible();
 
-  // Navigate to a Phase 5 roadmap module page and verify honest roadmap view + return link
-  await page.getByRole("link", { name: /Travel Assistant/i }).first().click();
-  await expect(page.getByRole("heading", { name: "Personal Travel Assistant" })).toBeVisible();
-  await expect(page.getByText("Scheduled for Phase 5")).toBeVisible();
+  // Navigate to a Phase 6 roadmap module page and verify honest roadmap view + return link
+  await page.getByRole("link", { name: /^Disruptions/i }).first().click();
+  await expect(page.getByRole("heading", { name: "Disruption Management" })).toBeVisible();
+  await expect(page.getByText("Scheduled for Phase 6")).toBeVisible();
 
   await page.getByRole("link", { name: /Back to Dashboard/i }).click();
   await expect(page.getByRole("heading", { name: "Welcome to TravelFlow AI" })).toBeVisible();

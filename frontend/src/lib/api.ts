@@ -541,3 +541,128 @@ export function deleteTripExpense(tripId: string, expenseId: string): Promise<vo
 export function getTripMap(tripId: string): Promise<TripMapData> {
   return requestJson<TripMapData>(`/api/v1/trips/${tripId}/map`);
 }
+
+// --- Phase 5: Multi-Agent Orchestration & Travel Assistant ---
+
+export interface AgentSpec {
+  name: string;
+  display_name: string;
+  role: string;
+  capabilities: string[];
+  allowed_tools: string[];
+  status: string;
+}
+
+export interface ToolSpec {
+  name: string;
+  owner_agent: string;
+  description: string;
+  mutates_state: boolean;
+  requires_approval: boolean;
+}
+
+export interface RegistryOverview {
+  agents: AgentSpec[];
+  tools: ToolSpec[];
+}
+
+export interface AgentTaskRecord {
+  id: string;
+  agent_name: string;
+  task_name: string;
+  sequence_order: number;
+  status: string;
+  input_json: Record<string, unknown>;
+  output_json: Record<string, unknown>;
+  evidence_json: Record<string, unknown>[];
+  warnings_json: string[];
+  confidence: number | null;
+  requires_approval: boolean;
+  error_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+}
+
+export interface AgentRunRecord {
+  id: string;
+  trip_id: string | null;
+  user_id: string | null;
+  trigger_type: string;
+  user_request: string;
+  orchestrator_plan_json: Record<string, unknown>;
+  status: string;
+  final_summary: string | null;
+  started_at: string;
+  completed_at: string | null;
+  tasks: AgentTaskRecord[];
+}
+
+export interface AuditLogRecord {
+  id: string;
+  user_id: string | null;
+  trip_id: string | null;
+  agent_run_id: string | null;
+  actor_type: string;
+  actor_name: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  source_label: string;
+  evidence_json: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface AssistantBriefing {
+  trip_id: string;
+  trip_title: string;
+  destination: string;
+  summary: string;
+  daily_schedules: {
+    day_number: number;
+    date: string;
+    theme: string;
+    headline: string;
+    schedule: {
+      time: string;
+      title: string;
+      type: string;
+      status: string;
+      estimated_cost_inr: number;
+    }[];
+  }[];
+  packing_list: { category: string; items: string[] }[];
+  checklist: { id: string; label: string; priority: string }[];
+  reminders: { when: string; title: string; detail: string }[];
+  is_synthetic: boolean;
+  agent_response: AgentResponse;
+}
+
+export function getOrchestratorRegistry(): Promise<RegistryOverview> {
+  return requestJson<RegistryOverview>("/api/v1/orchestrator/registry");
+}
+
+export function listOrchestratorRuns(tripId?: string): Promise<AgentRunRecord[]> {
+  const q = tripId ? `?trip_id=${encodeURIComponent(tripId)}` : "";
+  return requestJson<AgentRunRecord[]>(`/api/v1/orchestrator/runs${q}`);
+}
+
+export function triggerOrchestratorRun(payload: {
+  trigger_type: string;
+  user_request: string;
+  trip_id?: string;
+  user_id?: string;
+}): Promise<AgentRunRecord> {
+  return requestJson<AgentRunRecord>("/api/v1/orchestrator/runs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getTripAssistantBriefing(tripId: string): Promise<AssistantBriefing> {
+  return requestJson<AssistantBriefing>(`/api/v1/trips/${tripId}/assistant`);
+}
+
+export function listAuditLogs(tripId?: string): Promise<AuditLogRecord[]> {
+  const q = tripId ? `?trip_id=${encodeURIComponent(tripId)}` : "";
+  return requestJson<AuditLogRecord[]>(`/api/v1/audit-logs${q}`);
+}
